@@ -8,7 +8,8 @@ const quote = value => '"' + value.replaceAll('"','""') + '"';
 const json = (res, status, body) => { res.status(status).setHeader('Content-Type','application/json; charset=utf-8').end(JSON.stringify(body)); };
 function db() {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL не настроен');
-  return pool ??= new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true }, max: 2 });
+  if (!process.env.DATABASE_CA_CERT) throw new Error('DATABASE_CA_CERT не настроен');
+  return pool ??= new Pool({ connectionString: process.env.DATABASE_URL, ssl: { ca: process.env.DATABASE_CA_CERT, rejectUnauthorized: true }, max: 2 });
 }
 async function list(table, params) {
   if (!tables.has(table)) throw new Error('Неизвестная таблица');
