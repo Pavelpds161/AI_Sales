@@ -1,0 +1,28 @@
+name: AI_Sales CI
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v6
+      - name: Установить Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Установить зависимости
+        run: npm ci
+      - name: Запустить тесты
+        run: npm test
+      - name: Собрать проект
+        run: npm run build

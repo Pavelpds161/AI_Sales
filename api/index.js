@@ -66,6 +66,17 @@ async function chat(body) {
   await db().query('INSERT INTO ai_sales.messages(id,conversation_id,role,content,created_at) VALUES($1,$2,$3,$4,now()::text),($5,$2,$6,$7,now()::text)',[id.rows[0].id,conversationId,'user',message,Number(id.rows[0].id)+1,'assistant',parsed.reply]);
   return { reply: parsed.reply, stage: parsed.stage, intent: parsed.intent };
 }
+export async function submitAdminQuestion(body, query = (sql, values) => db().query(sql, values)) {
+  const clientId = Number(body?.client_id);
+  const question = typeof body?.question === 'string' ? body.question.trim() : '';
+  if (!Number.isSafeInteger(clientId) || clientId <= 0) throw new Error('Выберите клиента');
+  if (!question || question.length > 5000) throw new Error('Введите вопрос длиной до 5000 символов');
+  const result = await query(
+    'INSERT INTO ai_sales.admin_questions (client_id, question) VALUES ($1, $2) RETURNING id',
+    [clientId, question],
+  );
+  return { id: result.rows[0].id };
+}
 export default async function handler(req,res) {
   try {
     const path = new URL(req.url,'https://local').pathname.replace(/^\/api\/?/,'');
@@ -74,6 +85,7 @@ export default async function handler(req,res) {
     if (req.method === 'GET' && path.startsWith('list/')) return json(res,200,await list(path.slice(5),Object.fromEntries(new URL(req.url,'https://local').searchParams)));
     if (req.method === 'POST' && path.startsWith('save/')) return json(res,200,await save(path.slice(5),req.body));
     if (req.method === 'POST' && path === 'chat') return json(res,200,await chat(req.body));
+    if (req.method === 'POST' && path === 'admin-question') return json(res,201,await submitAdminQuestion(req.body));
     return json(res,404,{error:'Маршрут не найден'});
   } catch(error) { return json(res,400,{error:error.message || 'Ошибка'}); }
 }
