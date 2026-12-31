@@ -19,6 +19,8 @@ Thumbs.db
 *.bak
 node_modules/
 dist/
+.vercel/
+.env.production
 build/
 coverage/
 .streamlit/secrets.*
