@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
 
 const { Pool } = pg;
@@ -10,13 +9,6 @@ const json = (res, status, body) => { res.status(status).setHeader('Content-Type
 function db() {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL не настроен');
   return pool ??= new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true }, max: 2 });
-}
-async function authorized(req) {
-  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i,'');
-  if (!token || !process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY || !process.env.OWNER_USER_ID) return false;
-  const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } });
-  const { data, error } = await supabase.auth.getUser(token);
-  return !error && data.user?.id === process.env.OWNER_USER_ID;
 }
 async function list(table, params) {
   if (!tables.has(table)) throw new Error('Неизвестная таблица');
@@ -74,7 +66,6 @@ async function chat(body) {
   return { reply: parsed.reply, stage: parsed.stage, intent: parsed.intent };
 }
 export default async function handler(req,res) {
-  if (!(await authorized(req))) return json(res,401,{error:'Требуется вход владельца'});
   try {
     const path = new URL(req.url,'https://local').pathname.replace(/^\/api\/?/,'');
     if (req.method === 'GET' && path === 'health') return json(res,200,{ok:true});

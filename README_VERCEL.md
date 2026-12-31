@@ -1,6 +1,6 @@
 # Веб-версия для Vercel
 
-Исходная локальная версия Streamlit остаётся в `app.py`. Веб-версия собирается Vite из `web/`, а API работает в Vercel Functions (`api/index.js`). Данные веб-версии читаются из существующей схемы `ai_sales` Supabase через серверное соединение Postgres. Веб-интерфейс проверяет Supabase Auth, а API дополнительно проверяет, что ID пользователя совпадает с `OWNER_USER_ID`.
+Исходная локальная версия Streamlit остаётся в `app.py`. Веб-версия собирается Vite из `web/`, а API работает в Vercel Functions (`api/index.js`). Данные веб-версии читаются из существующей схемы `ai_sales` Supabase через серверное соединение Postgres. Вход не требуется: любой посетитель с адресом сайта может просматривать данные и выполнять доступные в веб-интерфейсе действия.
 
 ## Настройка переменных в Vercel
 
@@ -8,17 +8,12 @@
 
 | Имя | Где получить | Доступ |
 | --- | --- | --- |
-| `VITE_SUPABASE_URL` | Supabase → Project Settings → API → Project URL | публичный |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys → publishable key | публичный |
-| `SUPABASE_URL` | тот же Project URL | серверный |
-| `SUPABASE_PUBLISHABLE_KEY` | тот же publishable key | серверный |
-| `OWNER_USER_ID` | Supabase → Authentication → Users → UID владельца | серверный |
 | `DATABASE_URL` | Supabase → Connect → URI / Session pooler, включая пароль базы | **секретный** |
 | `LLM_BASE_URL` | URL OpenAI-compatible API | серверный |
 | `LLM_API_KEY` | ключ LLM-провайдера | **секретный** |
 | `LLM_MODEL` | идентификатор модели | серверный |
 
-Создайте пользователя владельца в Supabase Authentication и используйте его UID для `OWNER_USER_ID`. Не добавляйте пароль БД или LLM-ключ в GitHub. После изменения переменных выполните Redeploy последнего деплоя. При использовании Vercel Git integration следующие коммиты в `main` развернутся автоматически.
+`DATABASE_URL` необходим для работы с данными. Не добавляйте пароль БД или LLM-ключ в GitHub. После изменения переменных выполните Redeploy последнего деплоя. При использовании Vercel Git integration следующие коммиты в `main` развернутся автоматически. Публичный доступ к сайту включает доступ к данным клиентов и диагностике; используйте только данные, которые можно показывать посетителям.
 
 ## Ограничения текущей веб-версии
 
