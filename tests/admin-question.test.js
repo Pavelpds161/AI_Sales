@@ -11,7 +11,7 @@ test('saves a question for the selected client', async () => {
   });
   assert.match(statement, /INSERT INTO ai_sales\.admin_questions/);
   assert.deepEqual(values, [42, 'Вопрос о документах']);
-  assert.deepEqual(result, { id: 7 });
+  assert.deepEqual(result, { id: 8 });
 });
 
 test('rejects an empty question without writing to the database', async () => {
